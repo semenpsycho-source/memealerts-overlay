@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>MemeAlerts Overlay</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    font-family:
+        Inter,
+        "Segoe UI",
+        sans-serif;
+
+    background:#0a0a0a;
+
+    color:white;
+
+    min-height:100vh;
+
+    display:flex;
+
+    justify-content:center;
+    align-items:center;
+
+    padding:40px;
+}
+
+.panel{
+
+    width:100%;
+    max-width:900px;
+
+    background:
+        rgba(255,255,255,.04);
+
+    backdrop-filter:
+        blur(32px)
+        saturate(180%);
+
+    border:
+        1px solid
+        rgba(255,255,255,.10);
+
+    border-radius:32px;
+
+    padding:40px;
+
+    box-shadow:
+        0 20px 80px rgba(0,0,0,.55);
+}
+
+.logo{
+
+    font-size:34px;
+    font-weight:700;
+
+    letter-spacing:3px;
+
+    margin-bottom:12px;
+}
+
+.sub{
+
+    color:#888;
+
+    margin-bottom:30px;
+}
+
+.status{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    padding:10px 16px;
+
+    border-radius:999px;
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+
+    margin-bottom:30px;
+}
+
+.dot{
+
+    width:10px;
+
+    height:10px;
+
+    border-radius:50%;
+
+    background:#22c55e;
+}
+
+.label{
+
+    font-size:13px;
+
+    letter-spacing:2px;
+}
+
+.section{
+
+    margin-top:20px;
+}
+
+.section-title{
+
+    color:#777;
+
+    font-size:12px;
+
+    letter-spacing:2px;
+
+    margin-bottom:12px;
+}
+
+input{
+
+    width:100%;
+
+    padding:18px;
+
+    background:
+        rgba(255,255,255,.05);
+
+    border:
+        1px solid
+        rgba(255,255,255,.08);
+
+    border-radius:18px;
+
+    color:white;
+
+    outline:none;
+
+    font-size:14px;
+}
+
+.buttons{
+
+    display:flex;
+
+    gap:16px;
+
+    margin-top:24px;
+}
+
+button{
+
+    flex:1;
+
+    padding:18px;
+
+    border-radius:18px;
+
+    border:none;
+
+    cursor:pointer;
+
+    font-weight:600;
+
+    transition:.2s;
+}
+
+.start{
+
+    background:
+        rgba(255,255,255,.04);
+
+    color:white;
+
+    border:
+        1px solid
+        rgba(255,255,255,.14);
+
+    backdrop-filter:
+        blur(24px);
+
+}
+.stop{
+
+    background:
+        rgba(255,255,255,.03);
+
+    color:white;
+
+    border:
+        1px solid
+        rgba(255,255,255,.10);
+
+    backdrop-filter:
+        blur(24px);
+
+}
+button:hover{
+
+    transform:
+        translateY(-2px);
+
+    background:
+        rgba(255,255,255,.08);
+
+    box-shadow:
+        0 0 25px
+        rgba(255,255,255,.05);
+}
+.footer{
+
+    margin-top:40px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    color:#666;
+
+    font-size:12px;
+}
+.dragbar{
+
+    position:fixed;
+
+    top:0;
+    left:0;
+    right:0;
+
+    height:44px;
+
+    display:flex;
+    align-items:center;
+
+    padding-left:20px;
+
+    -webkit-app-region:drag;
+
+    z-index:9999;
+}
+
+.draglogo{
+
+    color:#888;
+
+    font-size:11px;
+
+    letter-spacing:4px;
+
+    font-weight:600;
+
+    text-transform:uppercase;
+}
+</style>
+</head>
+
+<body>
+<div class="dragbar">
+
+    <div class="draglogo">
+        MEMEALERTS_
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <div class="logo">
+        MEMEALERTS
+    </div>
+
+    <div class="sub">
+        Overlay Controller
+    </div>
+
+    <div class="status">
+
+    <div
+        class="dot"
+        id="statusDot">
+    </div>
+
+    <div
+        class="label"
+        id="statusText">
+
+        OFFLINE
+
+    </div>
+
+</div>
+
+    <div class="section">
+
+        <div class="section-title">
+            OVERLAY URL
+        </div>
+
+        <input
+            id="url"
+            type="text"
+            placeholder="https://memealerts.com/r/...">
+
+    </div>
+
+    <div class="buttons">
+
+        <button
+            class="start"
+            onclick="save()">
+
+            START OVERLAY
+
+        </button>
+
+        <button
+            class="stop"
+            onclick="stopOverlay()">
+
+            STOP OVERLAY
+
+        </button>
+
+    </div>
+
+    <div class="footer">
+
+        <div>
+            CTRL + SHIFT + F12
+        </div>
+
+        <div>
+            EMERGENCY EXIT
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const fs = require('fs')
+const path = require('path')
+
+const configPath =
+    path.join(
+        __dirname,
+        'config.json'
+    )
+
+// Начальное значение: config.json, если он есть, иначе MEMEALERTS_URL из .env.
+let initialUrl = ''
+
+if (fs.existsSync(configPath)) {
+    try {
+        initialUrl =
+            JSON.parse(
+                fs.readFileSync(configPath, 'utf8')
+            ).url || ''
+    } catch (e) {}
+}
+
+if (!initialUrl) {
+    initialUrl = process.env.MEMEALERTS_URL || ''
+}
+
+document
+.getElementById('url')
+.value = initialUrl
+let overlayRunning = false
+
+function updateStatus(){
+
+    const text =
+        document.getElementById(
+            'statusText'
+        )
+
+    const dot =
+        document.getElementById(
+            'statusDot'
+        )
+
+    if(overlayRunning){
+
+        text.innerText =
+            'ONLINE'
+
+        dot.style.background =
+            '#22c55e'
+
+    }
+    else{
+
+        text.innerText =
+            'OFFLINE'
+
+        dot.style.background =
+            '#ef4444'
+
+    }
+}
+
+updateStatus()
+
+function save(){
+
+    fs.writeFileSync(
+        configPath,
+        JSON.stringify(
+            {
+                url:
+                document
+                .getElementById('url')
+                .value
+            },
+            null,
+            2
+        )
+    )
+overlayRunning = true
+updateStatus()
+
+    location.href =
+        'app://launch'
+}
+
+function stopOverlay(){
+
+overlayRunning = false
+updateStatus()
+
+    location.href =
+        'app://stop'
+}
+
+</script>
+
+</body>
+</html>
