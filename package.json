@@ -9,6 +9,6 @@
   "author": "semenpsycho-source",
   "license": "MIT",
   "devDependencies": {
-    "electron": "^30.0.0"
+    "electron": "^45.8.2"
   }
 }
