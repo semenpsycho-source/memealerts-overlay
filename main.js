@@ -72,6 +72,8 @@ function createOverlay(url){
         x: 0,
         y: 0,
 
+        icon: path.join(__dirname, 'assets', 'icon.ico'),
+
         frame: false,
         transparent: true,
 
@@ -105,6 +107,8 @@ function createSettings(){
 
     width: 900,
     height: 600,
+
+    icon: path.join(__dirname, 'assets', 'icon.ico'),
 
 frame:false,
 

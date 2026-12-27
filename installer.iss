@@ -15,6 +15,7 @@ OutputBaseFilename=MemeAlerts_Setup_{#MyAppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=assets/icon.ico
 PrivilegesRequired=lowest
 ArchitecturesInstallIn64BitMode=x64
 
@@ -29,8 +30,8 @@ Name: "startmenu"; Description: "Создать ярлык в меню Пуск"
 Source: "*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "node_modules\.bin\*"
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\node_modules\electron\dist\electron.exe"; Parameters: "."; WorkingDir: "{app}"; Tasks: startmenu
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\node_modules\electron\dist\electron.exe"; Parameters: "."; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{group}\{#MyAppName}"; Filename: "{app}\node_modules\electron\dist\electron.exe"; Parameters: "."; WorkingDir: "{app}"; Tasks: startmenu; IconFilename: "{app}/assets/icon.ico"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\node_modules\electron\dist\electron.exe"; Parameters: "."; WorkingDir: "{app}"; Tasks: desktopicon; IconFilename: "{app}/assets/icon.ico"
 
 [Run]
 Filename: "{app}\node_modules\electron\dist\electron.exe"; Parameters: "."; WorkingDir: "{app}"; Description: "Запустить {#MyAppName}"; Flags: nowait postinstall skipifsilent
